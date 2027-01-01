@@ -1,117 +1,150 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Fonds ───────────────────────────── */
-  --color-background: #F5F3EC;   /* brume / papier : fond de page */
-  --color-surface: #FFFFFF;      /* fond des cards */
+  /* ── Surfaces ────────────────────────── */
+  --color-background: #FFFFFF;
+  --color-surface: #F1F0EE;
+  --color-surface-2: #E3E2DF;
+  --color-ink: #0A0A0A;          /* cards, pills and overlays */
 
-  /* ── Textes ──────────────────────────── */
-  --color-foreground: #1F2A24;   /* sous-bois : texte principal, titres */
-  --color-muted: #5B6B60;        /* mousse grise : texte secondaire, dates */
+  /* ── Text ────────────────────────────── */
+  --color-foreground: #111111;
+  --color-muted: #757575;
 
-  /* ── Couleurs de marque ──────────────── */
-  --color-primary: #2F5D46;      /* forêt profonde : liens, boutons */
-  --color-primary-hover: #24493A;/* sapin : survol */
-  --color-accent: #94602F;       /* bois / ambre : touches décoratives */
+  /* ── Accent ──────────────────────────── */
+  --color-accent: #B15F2C;
+  --color-accent-from: #CF8047;
+  --color-accent-to: #97501F;
 
-  /* ── Bordures ────────────────────────── */
-  --color-border: #D9D4C7;       /* lichen : contours, séparateurs */
+  --color-line: #E6E5E2;
 
-  /* ── Polices ─────────────────────────── */
-  --font-sans: "Inter Variable", system-ui, sans-serif;     /* texte : police par défaut */
-  --font-serif: "Fraunces Variable", Georgia, serif;        /* titres */
+  --radius-card: 2rem;
+  --radius-card-sm: 1.25rem;
+  --radius-control: 0.875rem;
 
-  /* ── Sections sombres ────────────────── */
-  --color-background-dark: #1F3A2E;   /* sous-bois profond */
-  --color-foreground-dark: #F5F3EC;   /* texte sur fond sombre */
-  --color-primary-light: #9BC1A3;     /* sauge : titres/liens sur fond sombre */
-  --color-accent-light: #D9A066;      /* ambre clair */
+  --font-sans: "Onest Variable", system-ui, sans-serif;
 
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ── Adaptive grid: the whole layout is in rem and scales with the viewport ── */
+html { font-size: calc(5.3344px + 0.5555vw); }
+@media (max-width: 1920px) { html { font-size: max(14px, 0.833333vw); } }
+@media (max-width: 1440px) { html { font-size: max(14px, 1.111111vw); } }
+@media (max-width: 1024px) { html { font-size: max(14px, 1.5625vw); } }
+@media (max-width: 640px) { html { font-size: 4.444444vw; } }
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
-  }
-
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    box-sizing: border-box;
-    color: var(--color-foreground);
+    @apply bg-background text-foreground font-sans antialiased overflow-x-clip;
   }
 
-  h1, h2, h3 {
-    @apply font-serif font-semibold text-foreground;
-  }
+  button { cursor: pointer; }
 
-  h2 {
-    @apply text-3xl md:text-4xl mb-6;
-    color: var(--color-primary);
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
+}
 
-  h3{
-    color: var(--color-primary);
-  }
+@utility shell {
+  @apply w-full max-w-[88rem] mx-auto px-5 sm:px-8;
+}
 
-  section {
-    @apply text-center max-w-5xl;
-  }
+@utility watermark {
+  @apply absolute inset-x-0 text-center font-bold leading-none pointer-events-none select-none;
+  font-size: min(13rem, 24vw);
 }
 
 @layer components {
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .parallax {
-        animation: parallax linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100vh;
-      }
+  /* ── Scroll reveals (see useReveal). Tune with --delay, --y and --scale ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      opacity: 0;
+      transform: translateY(var(--y, 12px)) scale(var(--scale, 1));
+      transition: opacity 0.8s var(--ease-settle) var(--delay, 0ms), transform 0.8s var(--ease-settle) var(--delay, 0ms);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-line > span {
+      opacity: 0;
+      transform: translateY(100%);
+      transition: opacity 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) var(--delay, 0ms), transform 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) var(--delay, 0ms);
+    }
+
+    .reveal-words > span {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.165, 0.84, 0.44, 1) var(--delay, 0ms), transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1) var(--delay, 0ms);
+    }
+
+    .is-visible.reveal-line > span,
+    .is-visible.reveal-words > span {
+      opacity: 1;
+      transform: none;
+    }
+
+    .animate-rise {
+      animation: rise 0.5s ease-out var(--delay, 0ms) both;
     }
   }
 
+  /* The padding keeps descenders out of the clip */
+  .reveal-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em;
+  }
+
+  .reveal-line > span { display: block; }
+  .reveal-words > span { display: inline-block; }
+
+  /* ── Overlays (native <dialog>) ───────── */
+  dialog {
+    max-width: none;
+    max-height: none;
+    opacity: 0;
+    transform: translateY(var(--dialog-y, 0));
+  }
+
+  dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    .reveal-ready .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    dialog,
+    dialog::backdrop {
+      transition: opacity 0.35s ease-out, transform 0.45s var(--ease-settle), display 0.45s allow-discrete, overlay 0.45s allow-discrete;
     }
 
-    .reveal-ready .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
+    dialog::backdrop { opacity: 0; }
+    dialog[open]::backdrop { opacity: 1; }
+
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translateY(var(--dialog-y, 0));
+      }
+
+      dialog[open]::backdrop { opacity: 0; }
     }
-  }
-
-  .nav-link {
-    @apply relative;
-  }
-
-  .nav-link::after {
-    content: "";
-    @apply absolute left-0 -bottom-1 h-0.5 w-full bg-current scale-x-0 origin-center transition-transform duration-300 ease-out;
-  }
-
-  .nav-link:hover::after,.nav-link:focus-visible::after,.nav-link[aria-current="true"]::after {
-    @apply scale-x-100;
-  }
-
-  .section-dark {
-    --color-background: var(--color-background-dark);
-    --color-foreground: var(--color-foreground-dark);
-    --color-primary: var(--color-primary-light);
-    --color-accent: var(--color-accent-light);
-
-    background-color: var(--color-background);
-    color: var(--color-foreground);
   }
 }
 
-@keyframes parallax {
-  to { transform: translateY(var(--parallax-shift, 0)); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--rise, 1rem)); }
 }
 
-@keyframes fadeInSkills {
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
