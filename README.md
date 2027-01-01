@@ -1,6 +1,6 @@
 # Nicolas Ravaux — Portfolio v2
 
-My personal portfolio, built from scratch with React and TypeScript.
+My personal portfolio, built with React and TypeScript, and redesigned with the help of AI.
 
 **🔗 [my website](https://nicolasravaux.be)**
 
@@ -10,7 +10,17 @@ My personal portfolio, built from scratch with React and TypeScript.
 
 I'm a software developer with 3 years of experience on business applications: a financial ERP used by more than 10,000 people, REST APIs and the Microsoft Power Platform. This site presents my experience, projects and skills. I also used it to practise modern front-end development with React and TypeScript.
 
-It replaces my [first portfolio](https://github.com/NicolasR64/Portefolio) (2022). That one was an exercise in rebuilding an existing site from its visual appearance. This one was designed entirely by me.
+It replaces my [first portfolio](https://github.com/NicolasR64/Portefolio) (2022). That one was an exercise in rebuilding an existing site from its visual appearance. This one started as a forest-themed site that I designed myself, before the current redesign.
+
+## Built with AI
+
+I redesigned this site with [Claude Code](https://claude.com/claude-code), Anthropic's coding assistant:
+
+- **My part**: the first version of the site and its content, the choice of the visual direction, testing, and tuning the pointer effect through successive iterations
+- **Claude Code's part**: most of the redesign's code, adapting a visual reference to my content, automated browser checks, and the prompts for the hero images
+- **Hero images**: generated with ChatGPT
+
+The commits written with Claude Code are marked `Co-Authored-By: Claude`.
 
 ## Features
 
@@ -27,7 +37,7 @@ It replaces my [first portfolio](https://github.com/NicolasR64/Portefolio) (2022
 
 - Respects `prefers-reduced-motion`: animations are disabled for users who ask for less motion
 - Keyboard-friendly navigation: real buttons, a skip link, and hidden elements removed from the tab order
-- Lazy-loaded images. Animated previews are served as WebP: 2 MB instead of 37 MB of GIFs
+- Lazy-loaded images, with screenshots served as WebP
 - Self-hosted variable font (Onest)
 
 ## Tech stack
@@ -39,6 +49,7 @@ It replaces my [first portfolio](https://github.com/NicolasR64/Portefolio) (2022
 | Styling | Tailwind CSS v4 (`@theme` tokens) |
 | Smooth scrolling | Lenis |
 | Linting | Oxlint |
+| AI assistant | Claude Code |
 
 ## Project structure
 
