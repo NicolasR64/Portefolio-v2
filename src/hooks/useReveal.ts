@@ -1,9 +1,9 @@
-import { useLayoutEffect } from "react"
+import { useEffect } from "react"
 
-export default function useReveal() {
-    useLayoutEffect(() => {
-        const root = document.documentElement
-        root.classList.add("reveal-ready")
+/** Plays each reveal once when it scrolls into view, starting only when `ready`. */
+export default function useReveal(ready: boolean) {
+    useEffect(() => {
+        if (!ready) return
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -14,14 +14,11 @@ export default function useReveal() {
                     }
                 })
             },
-            { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+            { threshold: 0.1 }
         )
 
-        document.querySelectorAll(".reveal").forEach((el) => observer.observe(el))
+        document.querySelectorAll(".reveal, .reveal-line, .reveal-words").forEach((el) => observer.observe(el))
 
-        return () => {
-            observer.disconnect()
-            root.classList.remove("reveal-ready")
-        }
-    }, [])
+        return () => observer.disconnect()
+    }, [ready])
 }

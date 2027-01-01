@@ -28,7 +28,7 @@ import redroosterLogo from './assets/img/redRooster.png'
 export const projects: Project[] = [
     {
         title: "Portfolio v2 – Designed and built from scratch",
-        description: "The site you are browsing, designed and developed from scratch around a forest theme.",
+        description: "The site you are browsing, designed and developed from scratch with React and TypeScript.",
         date: "2026",
         image: portfolioV2Logo,
         imageType: "screenshot",

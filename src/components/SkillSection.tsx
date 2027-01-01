@@ -1,14 +1,10 @@
-import { SKILL_CATEGORIES, type Skill, type skill_categories } from "../type";
 import { useLayoutEffect, useRef, useState } from "react"
+import { SKILL_CATEGORIES, type Skill, type skill_categories } from "../type"
+import { Eyebrow, RevealLines } from "./ui"
 
-type SkillSectionProps = {
-    skills: Skill[]
-}
-
-
-export default function SkillSection({ skills }: SkillSectionProps) {
-    const [category, setCategory] = useState<skill_categories>(SKILL_CATEGORIES[0]);
-    const contentRef = useRef<HTMLDivElement>(null)
+export default function SkillSection({ skills }: { skills: Skill[] }) {
+    const [category, setCategory] = useState<skill_categories>(SKILL_CATEGORIES[0])
+    const contentRef = useRef<HTMLUListElement>(null)
     const [height, setHeight] = useState<number>()
 
     useLayoutEffect(() => {
@@ -22,24 +18,29 @@ export default function SkillSection({ skills }: SkillSectionProps) {
     }, [])
 
     return (
-        <section id="skills" className="place-content-center mx-auto p-6 md:p-12">
-            <h2 className="text-primary">Skills</h2>
-            <div className="flex flex-wrap mb-4">
-                {SKILL_CATEGORIES.map((skillCategory) => (
-                    <button key={skillCategory} onClick={() => setCategory(skillCategory)} className={`bg-primary p-2 rounded-md m-1 hover:bg-primary/20 hover:text-primary transition ${category === skillCategory ? "bg-primary/20 text-primary" : "text-background"}`}>
-                        {skillCategory}
-                    </button>
-                ))}
-            </div>
-            <div className="overflow-hidden motion-safe:transition-[height] motion-safe:duration-500 ease-in-out" style={{ height }}>
-                <div ref={contentRef} className="flex flex-wrap gap-2 justify-center min-h-32" id="skillsContainer">
-                    {skills.filter(skill => skill.categories.includes(category)).map((skill, index) => (
-                        <a key={category + skill.name} href={skill.link} target="_blank" rel="noopener noreferrer" className={`flex flex-col items-center gap-2 bg-primary/10 text-primary text-sm p-3 rounded-md m-1 hover:bg-primary/20 transition w-28 motion-safe:opacity-0 motion-safe:transform-[translateY(20px)] motion-safe:animate-[fadeInSkills_0.5s_ease_forwards]`} style={{ animationDelay: `${index * 0.1}s` }}>
-                            <img src={skill.image} alt={skill.name} loading="lazy" decoding="async" width={48} height={48} className="size-12 object-contain" />
-                            <span>{skill.name}</span>
-                        </a>
+        <section id="skills" className="shell pb-20 lg:pb-28">
+            <Eyebrow>Toolbox</Eyebrow>
+            <div className="mt-5 mb-10 flex flex-wrap items-end justify-between gap-6">
+                <h2 className="text-4xl sm:text-5xl font-semibold tracking-tight"><RevealLines lines={["Skills"]} /></h2>
+                <div role="group" aria-label="Filter skills by category" className="reveal flex flex-wrap gap-2">
+                    {SKILL_CATEGORIES.map((skillCategory) => (
+                        <button key={skillCategory} type="button" aria-pressed={category === skillCategory} onClick={() => setCategory(skillCategory)} className={`rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${category === skillCategory ? "bg-ink text-white" : "bg-surface hover:bg-surface-2"}`}>
+                            {skillCategory}
+                        </button>
                     ))}
                 </div>
+            </div>
+            <div className="overflow-hidden transition-[height] duration-500 ease-in-out" style={{ height }}>
+                <ul ref={contentRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {skills.filter((skill) => skill.categories.includes(category)).map((skill, index) => (
+                        <li key={category + skill.name} className="animate-rise" style={{ "--delay": `${index * 50}ms` }}>
+                            <a href={skill.link} target="_blank" rel="noopener noreferrer" className="group flex flex-col justify-between gap-8 h-full rounded-card-sm bg-surface p-5 font-medium transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2">
+                                <img src={skill.image} alt="" loading="lazy" decoding="async" width={48} height={48} className="size-12 object-contain transition-transform duration-350 ease-spring group-hover:scale-110" />
+                                {skill.name}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     )

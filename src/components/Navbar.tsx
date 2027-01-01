@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
-import useInView from "../hooks/useInView.ts"
+import { useEffect, useRef, useState } from "react"
+import { closeDialog, openDialog, syncScroll } from "../scroll"
+import { CloseIcon, LogoMark, MenuIcon } from "./icons"
 
 const NAV_LINKS = [
     { href: "#about", label: "About" },
@@ -9,100 +10,91 @@ const NAV_LINKS = [
     { href: "#contact", label: "Contact" },
 ]
 
-const ACTIVE_ZONE = "-45% 0px -54% 0px"
+const formatTime = (now: Date) =>
+    now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/, "").toLowerCase()
 
-export default function Navbar() {
-    const [isOpen, setIsOpen] = useState(false)
-    const close = () => setIsOpen(false)
-    const heroVisible = useInView("hero", true)
-    const aboutFocus = useInView("about", false, ACTIVE_ZONE, 0)
-    const experienceFocus = useInView("experience", false, ACTIVE_ZONE, 0)
-    const projectsFocus = useInView("projects", false, ACTIVE_ZONE, 0)
-    const skillsFocus = useInView("skills", false, ACTIVE_ZONE, 0)
-    const contactFocus = useInView("contact", false, ACTIVE_ZONE, 0)
+const formatDate = (now: Date) =>
+    `${now.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}, ${now.getFullYear()}`
 
-    const sectionInView: Record<string, boolean> = {
-        "#about": aboutFocus,
-        "#experience": experienceFocus,
-        "#projects": projectsFocus,
-        "#skills": skillsFocus,
-        "#contact": contactFocus,
-    }
-    const activeHref = NAV_LINKS.find((link) => sectionInView[link.href])?.href
-
+function useNow() {
+    const [now, setNow] = useState(() => new Date())
     useEffect(() => {
-        if (!isOpen) return
+        const timer = setInterval(() => setNow(new Date()), 1000)
+        return () => clearInterval(timer)
+    }, [])
+    return now
+}
 
-        document.body.style.overflow = "hidden"
-
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setIsOpen(false)
-        }
-        const desktop = window.matchMedia("(min-width: 48rem)")
-        const onDesktop = () => {
-            if (desktop.matches) setIsOpen(false)
-        }
-
-        window.addEventListener("keydown", onKeyDown)
-        desktop.addEventListener("change", onDesktop)
-
-        return () => {
-            document.body.style.overflow = ""
-            window.removeEventListener("keydown", onKeyDown)
-            desktop.removeEventListener("change", onDesktop)
-        }
-    }, [isOpen])
+export default function Navbar({ onContact }: { onContact: () => void }) {
+    const menuRef = useRef<HTMLDialogElement>(null)
+    const now = useNow()
+    const closeMenu = () => closeDialog(menuRef.current)
+    const glass = "rounded-control border border-line/80 bg-white/40 backdrop-blur-xs"
 
     return (
-        <nav aria-label="Main" className="fixed top-0 left-0 w-full z-50 section-dark">
-            <div className={`relative z-20 bg-background flex justify-between items-center p-4 md:p-6 motion-safe:transition-shadow duration-300 ${heroVisible ? "" : "shadow-lg"}`}>
-                <a href="#hero" onClick={close} className="text-primary text-xl font-bold">Nicolas Ravaux</a>
+        <header className="absolute inset-x-0 top-0 z-50">
+            <div className="shell reveal flex items-center justify-between gap-6 py-5 sm:py-6" style={{ "--y": "-14px", "--delay": "150ms" }}>
+                <a href="#hero" className="flex items-center gap-2 text-lg font-semibold tracking-tight transition-transform duration-350 ease-spring hover:scale-104">
+                    <LogoMark className="text-xl text-accent" /> Nicolas Ravaux
+                </a>
 
-                <div className="hidden md:flex gap-4">
-                    {NAV_LINKS.map((link) => (
-                        <a key={link.href} href={link.href} aria-current={activeHref === link.href ? "true" : undefined} className="nav-link text-accent">{link.label}</a>
-                    ))}
-                </div>
+                <nav aria-label="Main" className="hidden lg:block">
+                    <ul className="flex gap-8 text-sm font-medium">
+                        {NAV_LINKS.map((link) => (
+                            <li key={link.href}>
+                                <a href={link.href} className="inline-block opacity-80 transition duration-350 ease-spring hover:-translate-y-0.5 hover:opacity-100">{link.label}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
 
-                <button
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    aria-label={isOpen ? "Close menu" : "Open menu"}
-                    aria-expanded={isOpen}
-                    aria-controls="mobile-menu"
-                    className="md:hidden flex flex-col justify-center items-center gap-1.5 size-10 text-primary"
-                >
-                    <span className={`block h-0.5 w-6 bg-current motion-safe:transition duration-300 ${isOpen ? "translate-y-2 rotate-45" : ""}`} />
-                    <span className={`block h-0.5 w-6 bg-current motion-safe:transition duration-300 ${isOpen ? "opacity-0" : ""}`} />
-                    <span className={`block h-0.5 w-6 bg-current motion-safe:transition duration-300 ${isOpen ? "-translate-y-2 -rotate-45" : ""}`} />
-                </button>
-            </div>
-
-            <div className="md:hidden fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div
-                    onClick={close}
-                    aria-hidden="true"
-                    className={`absolute inset-0 bg-black/50 motion-safe:transition-opacity duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0"}`}
-                />
-
-                <div
-                    id="mobile-menu"
-                    className={`absolute top-0 right-0 h-full w-3/4 max-w-xs bg-background shadow-2xl pt-28 px-8 flex flex-col gap-6 pointer-events-auto motion-safe:transition-all duration-300 ease-out ${isOpen ? "translate-x-0 visible" : "translate-x-full invisible"}`}
-                >
-                    {NAV_LINKS.map((link, index) => (
-                        <a
-                            key={link.href}
-                            href={link.href}
-                            onClick={close}
-                            aria-current={activeHref === link.href ? "true" : undefined}
-                            className={`nav-link self-start text-2xl font-serif text-accent motion-safe:transition-all duration-300 ${isOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
-                            style={{ transitionDelay: isOpen ? `${150 + index * 50}ms` : "0ms" }}
-                        >
-                            {link.label}
-                        </a>
-                    ))}
+                <div className="flex items-center gap-3">
+                    <p className={`hidden md:flex gap-3 px-3 py-2 text-xs text-foreground/70 ${glass}`}>
+                        Local time
+                        <span className="min-w-14 tabular-nums font-medium text-foreground">{formatTime(now)}</span>
+                        <span aria-hidden="true" className="text-foreground/30">•</span>
+                        <span className="font-medium">{formatDate(now)}</span>
+                    </p>
+                    <button type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => openDialog(menuRef.current)} className={`group transition-colors hover:bg-white/70 ${glass}`}>
+                        <span className="flex items-center gap-2 px-4 py-2 text-xs font-medium uppercase tracking-wider transition-transform duration-350 ease-spring group-hover:scale-105">
+                            <MenuIcon className="text-sm" /> <span className="hidden sm:inline">Menu</span>
+                        </span>
+                    </button>
                 </div>
             </div>
-        </nav>
+
+            <dialog ref={menuRef} onClose={syncScroll} aria-label="Menu" className="fixed inset-0 size-full bg-ink text-white">
+                <div data-lenis-prevent className="flex flex-col size-full overflow-y-auto">
+                    <div className="shell flex items-center justify-between py-5 sm:py-6">
+                        <p className="flex items-center gap-2 text-lg font-semibold"><LogoMark className="text-xl text-accent-from" /> Nicolas Ravaux</p>
+                        <button type="button" onClick={closeMenu} className="inline-flex items-center gap-2 rounded-control border border-white/15 px-4 py-2 text-xs font-medium uppercase tracking-wider text-white/70 transition-colors hover:border-white/40 hover:text-white">
+                            <CloseIcon className="text-sm" /> Close
+                        </button>
+                    </div>
+
+                    <nav aria-label="Menu" className="shell flex-1 flex flex-col justify-center py-6">
+                        <ul className="space-y-1">
+                            {NAV_LINKS.map((link, index) => (
+                                <li key={link.href} className="animate-rise" style={{ "--delay": `${80 + index * 45}ms` }}>
+                                    <a href={link.href} onClick={closeMenu} className="group flex items-baseline gap-4 py-2 text-4xl sm:text-6xl font-semibold tracking-tight">
+                                        <span aria-hidden="true" className="text-base font-normal tracking-normal text-white/50 transition-colors duration-300 group-hover:text-accent-from">0{index + 1}</span>
+                                        <span className="text-white/70 transition-colors duration-300 group-hover:text-white">{link.label}</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    <div className="border-t border-white/10">
+                        <div className="shell flex flex-col sm:flex-row sm:justify-between gap-3 py-6 text-xs uppercase tracking-wide text-white/60">
+                            <p>Local time — {formatTime(now)}</p>
+                            <button type="button" onClick={() => { closeMenu(); onContact() }} className="self-start uppercase tracking-wide text-white/70 underline-offset-4 hover:underline hover:text-white">
+                                Let's work together →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </dialog>
+        </header>
     )
 }
